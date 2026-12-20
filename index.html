@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f2c14e">
+<link rel="icon" href="data:,">
+<title>Громче</title>
+<!-- all the game's code at once, not one file after another (slow phones) -->
+<link rel="modulepreload" href="src/main.js?v=202612201439">
+<link rel="modulepreload" href="src/flight.js?v=202612201439">
+<link rel="modulepreload" href="src/i18n.js?v=202612201439">
+<link rel="modulepreload" href="src/platform.js?v=202612201439">
+<link rel="modulepreload" href="src/scene.js?v=202612201439">
+<link rel="modulepreload" href="src/sfx.js?v=202612201439">
+<link rel="modulepreload" href="src/util.js?v=202612201439">
+<link rel="modulepreload" href="src/voice.js?v=202612201439">
+<link rel="modulepreload" href="src/worlds.js?v=202612201439">
+<link rel="modulepreload" href="src/music.js?v=202612201439">
+<link rel="preload" href="assets/fonts/unbounded-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/golos-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=202612201439">
+</head>
+<body data-mode="loading">
+<canvas id="cv"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="iMic" viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="iHand" viewBox="0 0 24 24"><path d="M9 11V4.8a1.6 1.6 0 0 1 3.2 0V10m0-1.2V3.6a1.6 1.6 0 0 1 3.2 0V10m0-4.6a1.6 1.6 0 0 1 3.2 0v8.2c0 4.3-2.9 7.4-7 7.4-3 0-4.6-1.5-6-3.8l-2.4-4.1a1.6 1.6 0 0 1 2.7-1.7L9 14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="iPause" viewBox="0 0 24 24"><rect x="6.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.6" fill="currentColor"/></symbol>
+  <symbol id="iPlay" viewBox="0 0 24 24"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" fill="currentColor"/></symbol>
+  <symbol id="iShare" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="iLock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10.5" rx="2.4" fill="currentColor"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  <symbol id="iBag" viewBox="0 0 24 24"><path d="M5.2 8h13.6l-1 12.2a1.4 1.4 0 0 1-1.4 1.3H7.6a1.4 1.4 0 0 1-1.4-1.3z" fill="currentColor"/><path d="M8.8 10V6.6a3.2 3.2 0 0 1 6.4 0V10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="iTurn" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.500 6.500c2 1.600 3 3.800 3 6.200M22.500 12.700l-1.900-.6M22.500 12.700l.7-1.900" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+</defs></svg>
+
+<div id="loading" class="center"><div class="load-box">
+  <p data-t="loading"></p>
+  <div class="load-bar"><i id="loadBar"></i></div>
+  <p id="loadSlow" class="load-slow" data-t="loadSlow"></p>
+  <button id="btnReload" class="btn primary load-reload" data-t="reload" onclick="location.reload()"></button>
+</div></div>
+<script>
+  /* watchdog: if the page is still loading after 20 s (or the game's code never arrived), offer a reload */
+  setTimeout(function () {
+    if (document.body.getAttribute('data-mode') !== 'loading') return;
+    var ru = /^(ru|uk|be|kk)/i.test(navigator.language || ''), s = document.getElementById('loadSlow'), b = document.getElementById('btnReload');
+    if (!s.textContent) s.textContent = ru ? 'Долго грузится. Проверь интернет.' : 'This is taking long. Check the connection.';
+    if (!b.textContent) b.textContent = ru ? 'Обновить' : 'Reload';
+    document.getElementById('loading').className += ' slow';
+  }, 20000);
+</script>
+
+<!-- title -->
+<section id="title" class="title">
+  <div class="title-top">
+    <div class="kicker" data-t="kicker"></div>
+    <h1 data-t="title"></h1>
+    <p class="tagline" data-t="tagline"></p>
+  </div>
+  <div class="title-bottom">
+    <!-- opened from a friend's result (?vs=127): the challenge -->
+    <div id="vsTitle" class="vs-title off"></div>
+    <!-- once a later world is opened: which world the next flight starts in -->
+    <div id="worldPick" class="world-pick off"><button id="wpPrev" class="wp-arrow" aria-label="previous">‹</button><span><small data-t="worldPick"></small> <b id="wpName"></b></span><button id="wpNext" class="wp-arrow" aria-label="next">›</button></div>
+    <p class="tagline low" data-t="tagline"></p>
+    <div class="buttons">
+      <button id="btnVoice" class="btn primary"><svg class="ic"><use href="#iMic"/></svg><span data-t="playVoice"></span></button>
+      <!-- the shop (a preview, ?shop): a round button beside «Играть», nothing under it -->
+      <button id="btnShop" class="btn shop-btn off" aria-label="shop"><svg class="ic"><use href="#iBag"/></svg></button>
+    </div>
+    <!-- nothing written under the button: only the loading bar, while the flight is still coming -->
+    <div id="gameBarBox" class="game-bar" aria-hidden="true"><i id="gameBar"></i></div>
+  </div>
+</section>
+<!-- the top corners of the title: the policy pages (the App Store wants the privacy policy inside the app) and the language -->
+<div id="corner" class="corner">
+  <p class="pages"><button id="lnkSupport" class="link" data-t="support"></button><i>·</i><button id="lnkPrivacy" class="link" data-t="privacyLink"></button></p>
+  <button id="btnLang" class="lang" data-t="langOther"></button>
+</div>
+
+<!-- the microphone was refused: this game is played only with the voice -->
+<section id="nomic" class="result">
+  <div class="panel">
+    <svg class="big-ic"><use href="#iMic"/></svg>
+    <h2 data-t="micTitle"></h2>
+    <p class="death-line" data-t="micBody"></p>
+    <p class="sub left" id="micHow"></p>
+    <button id="btnMicSettings" class="btn primary wide off" data-t="micSettings"></button>
+    <button id="btnMicRetry" class="btn primary wide" data-t="micRetry"></button>
+    <button id="btnMicBack" class="link" data-t="menu"></button>
+  </div>
+</section>
+
+<!-- flight -->
+<div id="hud" class="hud">
+  <div><div id="dist" class="dist"></div><div id="hudBest" class="hud-best"></div>
+    <!-- how long to the next world (owner 19.12: worlds by flight time) -->
+    <div id="hudNext" class="hud-next"><span id="hudNextText"></span><i><b id="hudNextBar"></b></i></div></div>
+  <button id="btnPause" class="round glass" aria-label="pause"><svg class="ic"><use href="#iPause"/></svg></button>
+</div>
+<div id="meter" class="meter">
+  <div class="meter-track"><div id="meterFill" class="meter-fill"></div><div class="meter-hold"><span data-t="meterHold"></span></div><div id="meterKnob" class="meter-knob"></div></div>
+  <svg class="ic"><use href="#iMic"/></svg>
+  <div id="neighbours" class="neighbours" data-t="neighbours"></div>
+  <!-- the «КАР!» power: fills up after use; glows when an eagle is on screen and it is ready -->
+  <div id="kar" class="kar ready"><span data-t="kar"></span><svg class="lock"><use href="#iLock"/></svg></div>
+</div>
+<div id="hint" class="hint"><span id="hintText"></span></div>
+<div id="cue" class="cue"></div>
+<div id="shout" class="shout"><span data-t="shout"></span></div>
+<!-- a new world: its name and a joke, on a piece of the yellow poster -->
+<div id="worldCard" class="world-card"><b id="worldName"></b><span id="worldJoke"></span></div>
+
+<!-- slow-motion replay of the crash -->
+<div id="replay" class="replay">
+  <div class="bar top"></div><div class="bar bottom"></div>
+  <div class="replay-tag"><i></i><span data-t="replay"></span></div>
+  <div id="replayLine" class="replay-line"></div>
+  <button id="btnSkip" class="skip" data-t="skip"></button>
+</div>
+
+<!-- result -->
+<section id="result" class="result">
+  <div class="panel">
+    <div id="newBest" class="badge" data-t="newBest"></div>
+    <p class="rank-kick" data-t="rankKick"></p>
+    <h2 id="rank"></h2>
+    <p id="rankWhy" class="death-line"></p>
+    <div class="stats">
+      <div><b id="statDist"></b><span data-t="statDist"></span></div>
+      <div><b id="statBest"></b><span data-t="statBest"></span></div>
+      <div><b id="statPeak"></b><span data-t="statPeak"></span></div>
+    </div>
+    <!-- the shop preview: after an eagle got the crow and the free «КАР» was spent -->
+    <button id="offerKar" class="offer off"><img id="offerKarImg" alt=""><span><b data-t="offerKarHead"></b><small data-t="offerKarSub"></small></span><i id="offerKarPrice"></i></button>
+    <button id="btnAgain" class="btn primary wide" data-t="again"></button>
+    <p id="shoutAgain" class="sub" data-t="shoutAgain"></p>
+    <p id="vsLine" class="vs-line off"></p>
+    <button id="btnShare" class="btn wide share"><svg class="ic"><use href="#iShare"/></svg><span data-t="share"></span></button>
+    <button id="btnListen" class="btn glass wide"><svg class="ic"><use href="#iPlay"/></svg><span data-t="listen"></span></button>
+    <button id="btnMenu" class="link" data-t="menu"></button>
+  </div>
+</section>
+
+<!-- pause -->
+<section id="pause" class="result modal">
+  <div class="panel">
+    <h2 data-t="paused"></h2>
+    <button id="btnResume" class="btn primary wide" data-t="resume"></button>
+    <div id="sensRow" class="row">
+      <label data-t="sens"></label>
+      <input id="sens" type="range" min="-1" max="1" step="0.1" value="0">
+      <div class="row-ends"><span data-t="sensLow"></span><span data-t="sensHigh"></span></div>
+    </div>
+    <div class="row inline"><label data-t="sound"></label><button id="btnSound" class="toggle on"><i></i></button></div>
+    <button id="btnRecalib" class="btn glass wide" data-t="recalib"></button>
+    <button id="btnPauseMenu" class="link" data-t="menu"></button>
+  </div>
+</section>
+
+<!-- the shop (a preview, ?shop): «КАР» without limits, the characters, the whole flock -->
+<section id="shop" class="shop">
+  <div class="shop-in">
+    <header class="shop-head"><h2 data-t="shop"></h2><button id="btnShopClose" class="shop-x" data-t="close"></button></header>
+    <button id="shopKar" class="shop-kar"><span class="shop-kar-pic"><img id="shopKarImg" alt=""><b data-t="kar"></b></span>
+      <span class="shop-kar-text"><b data-t="shopKarName"></b><small data-t="shopKarLine"></small><i id="shopKarPrice" class="tag"></i></span></button>
+    <h3 data-t="shopChars"></h3>
+    <div id="shopGrid" class="shop-grid"></div>
+    <button id="shopFlock" class="shop-flock"><span id="shopFlockPics" class="flock-pics"></span><span class="flock-row"><span class="flock-text"><b data-t="packName"></b><small data-t="packLine"></small></span><span class="flock-price"><s id="shopFlockWas"></s><i id="shopFlockPrice" class="tag"></i></span></span></button>
+    <button id="btnRestore" class="link" data-t="restore"></button>
+  </div>
+</section>
+<div id="toast" class="toast"></div>
+
+<script type="module" src="src/main.js?v=202612201439"></script>
+</body>
+</html>

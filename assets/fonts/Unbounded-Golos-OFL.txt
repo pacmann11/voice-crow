@@ -1,0 +1,4 @@
+Unbounded — Copyright 2022 The Unbounded Project Authors (github.com/googlefonts/unbounded)
+Golos Text — Copyright 2022 The Golos Text Project Authors (github.com/googlefonts/golos-text-font)
+Both are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+The files here are the Cyrillic and Latin subsets (woff2) as served by Google Fonts.

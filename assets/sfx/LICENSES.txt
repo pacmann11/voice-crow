@@ -1,0 +1,5 @@
+Sound effects in this folder are made by tools/make_sfx.py from CC0 recordings (public domain,
+free for commercial use, no attribution required), downloaded from opengameart.org:
+- spark.wav: "100 CC0 SFX" https://opengameart.org/content/100-cc0-sfx (glass_02)
+- land.wav: "50 RPG sound effects" by Kenney https://opengameart.org/content/50-rpg-sound-effects (cloth1)
+- pop.wav: "RPG Sound Pack" https://opengameart.org/content/rpg-sound-pack (battle/swing)
